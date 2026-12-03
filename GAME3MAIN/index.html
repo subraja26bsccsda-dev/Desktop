@@ -174,3 +174,138 @@
 </body>
 
 </html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Torque Tower</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="game-container">
+
+        <header class="game-header">
+            <h1>TORQUE TOWER</h1>
+            <p>Master the Force. Control the Rotation.</p>
+        </header>
+
+        <main class="game-area">
+
+            <canvas id="gameCanvas" width="1280" height="720">
+                Your browser does not support HTML5 Canvas.
+            </canvas>
+
+            <!-- Main Menu -->
+
+            <div id="mainMenu" class="menu-screen">
+
+                <h2>WELCOME TO TORQUE TOWER</h2>
+
+                <p class="menu-description">
+                    Solve Physics. Control Force. Conquer the Tower.
+                </p>
+
+                <div class="menu-buttons">
+                    <button id="playButton">PLAY GAME</button>
+                    <button id="levelButton">LEVEL SELECTION</button>
+                    <button id="instructionsButton">INSTRUCTIONS</button>
+                    <button id="exitButton">EXIT</button>
+                </div>
+
+            </div>
+
+            <!-- Level Selection -->
+
+            <div id="levelMenu" class="menu-screen hidden">
+
+                <h2>SELECT YOUR LEVEL</h2>
+
+                <div class="level-buttons">
+                    <button data-level="1">LEVEL 1</button>
+                    <button data-level="2" disabled>LEVEL 2 🔒</button>
+                    <button data-level="3" disabled>LEVEL 3 🔒</button>
+                    <button data-level="4" disabled>LEVEL 4 🔒</button>
+                </div>
+
+                <button class="back-button" id="levelBackButton">
+                    BACK
+                </button>
+
+            </div>
+
+            <!-- Instructions -->
+
+            <div id="instructionsMenu" class="menu-screen hidden">
+
+                <h2>HOW TO PLAY</h2>
+
+                <div class="instructions-content">
+                    <p>1. Apply force to rotating platforms.</p>
+                    <p>2. Select different points of application.</p>
+                    <p>3. Control clockwise and anticlockwise rotation.</p>
+                    <p>4. Balance platforms to create pathways.</p>
+                    <p>5. Reach the destination to complete the level.</p>
+                </div>
+
+                <button class="back-button" id="instructionsBackButton">
+                    BACK
+                </button>
+
+            </div>
+
+            <!-- Gameplay Screen -->
+
+            <div id="gameScreen" class="menu-screen game-screen hidden">
+
+                <div class="game-hud">
+                    <h2 id="levelTitle">LEVEL 1</h2>
+
+                    <p>Move: A / D or Arrow Keys</p>
+                    <p>Jump: SPACE / W / UP</p>
+
+                    <p id="playerStatus">Player Ready</p>
+                </div>
+
+                <div class="game-controls">
+                    <button id="restartButton">RESTART</button>
+
+                    <button class="back-button" id="gameBackButton">
+                        MAIN MENU
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Exit Screen -->
+
+            <div id="exitScreen" class="menu-screen hidden">
+
+                <h2>THANK YOU FOR PLAYING!</h2>
+
+                <p>See you again at Torque Tower.</p>
+
+                <button class="back-button" id="homeButton">
+                    MAIN MENU
+                </button>
+
+            </div>
+
+        </main>
+
+        <footer class="game-footer">
+            <p>TORQUE TOWER | PHASE 3 - PLAYER CHARACTER</p>
+        </footer>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
