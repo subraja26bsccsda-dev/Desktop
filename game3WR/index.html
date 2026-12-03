@@ -36,3 +36,122 @@
 </body>
 
 </html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Torque Tower</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="game-container">
+
+        <!-- Main Menu -->
+        <section id="mainMenu" class="screen">
+
+            <h1 class="game-title">TORQUE TOWER</h1>
+
+            <p class="subtitle">
+                Master the Power of Rotation
+            </p>
+
+            <div class="tower-decoration">
+                <div class="tower-platform"></div>
+                <div class="tower-pivot"></div>
+            </div>
+
+            <div class="menu-buttons">
+
+                <button onclick="startGame()">
+                    PLAY GAME
+                </button>
+
+                <button onclick="showLevelSelection()">
+                    LEVEL SELECTION
+                </button>
+
+                <button onclick="showInstructions()">
+                    INSTRUCTIONS
+                </button>
+
+                <button onclick="exitGame()">
+                    EXIT
+                </button>
+
+            </div>
+
+            <p class="footer-text">
+                © 2026 TORQUE TOWER | 2D PHYSICS GAME
+            </p>
+
+        </section>
+
+        <!-- Level Selection -->
+        <section id="levelScreen" class="screen hidden">
+
+            <h2>SELECT YOUR LEVEL</h2>
+
+            <div class="level-buttons">
+                <button onclick="selectLevel(1)">LEVEL 1</button>
+                <button onclick="selectLevel(2)">LEVEL 2</button>
+                <button onclick="selectLevel(3)">LEVEL 3</button>
+                <button onclick="selectLevel(4)">LEVEL 4</button>
+            </div>
+
+            <button class="back-button" onclick="showMainMenu()">
+                BACK TO MENU
+            </button>
+
+        </section>
+
+        <!-- Instructions -->
+        <section id="instructionScreen" class="screen hidden">
+
+            <h2>HOW TO PLAY</h2>
+
+            <div class="instructions">
+
+                <p>1. Control rotating platforms.</p>
+
+                <p>2. Apply force at different points.</p>
+
+                <p>3. Use torque to change platform direction.</p>
+
+                <p>4. Maintain balance and avoid obstacles.</p>
+
+                <p>5. Reach the destination to complete each level.</p>
+
+            </div>
+
+            <button class="back-button" onclick="showMainMenu()">
+                BACK TO MENU
+            </button>
+
+        </section>
+
+        <!-- Game Screen -->
+        <section id="gameScreen" class="screen hidden">
+
+            <h2 id="levelTitle">LEVEL 1</h2>
+
+            <canvas id="gameCanvas" width="1000" height="600"></canvas>
+
+            <button class="back-button" onclick="showMainMenu()">
+                MAIN MENU
+            </button>
+
+        </section>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

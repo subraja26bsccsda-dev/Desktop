@@ -78,3 +78,239 @@ footer {
         width: 98%;
     }
 }
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+
+    background:
+        radial-gradient(circle at top, #263d5b, #080e19 75%);
+
+    color: white;
+
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.game-container {
+    width: 95%;
+    max-width: 1100px;
+    text-align: center;
+}
+
+.screen {
+    min-height: 650px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 25px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Game Title */
+
+.game-title {
+    font-size: 65px;
+    font-weight: bold;
+    letter-spacing: 8px;
+
+    color: #f5bd4f;
+
+    text-shadow:
+        0 0 10px #f5bd4f,
+        0 0 25px rgba(245, 189, 79, 0.5);
+}
+
+.subtitle {
+    margin-top: 15px;
+    font-size: 19px;
+    color: #b9c9dc;
+    letter-spacing: 3px;
+}
+
+/* Tower Decoration */
+
+.tower-decoration {
+    position: relative;
+
+    width: 300px;
+    height: 100px;
+
+    margin: 40px 0;
+}
+
+.tower-platform {
+    position: absolute;
+
+    width: 280px;
+    height: 15px;
+
+    top: 35px;
+    left: 10px;
+
+    background: #4b9be8;
+
+    border: 2px solid white;
+    border-radius: 5px;
+
+    box-shadow: 0 0 15px #4b9be8;
+}
+
+.tower-pivot {
+    position: absolute;
+
+    width: 28px;
+    height: 28px;
+
+    background: #f5bd4f;
+
+    border: 3px solid white;
+    border-radius: 50%;
+
+    top: 28px;
+    left: 136px;
+
+    box-shadow: 0 0 15px #f5bd4f;
+}
+
+/* Menu Buttons */
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    width: 260px;
+}
+
+button {
+    padding: 15px 25px;
+
+    background: linear-gradient(
+        135deg,
+        #f5bd4f,
+        #d58c25
+    );
+
+    color: #101827;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.06);
+
+    background: #ffffff;
+
+    box-shadow: 0 0 18px #f5bd4f;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+.footer-text {
+    margin-top: 40px;
+
+    font-size: 12px;
+    color: #8999ad;
+}
+
+/* Level Selection */
+
+h2 {
+    font-size: 35px;
+    color: #f5bd4f;
+    margin-bottom: 35px;
+}
+
+.level-buttons {
+    display: grid;
+
+    grid-template-columns: repeat(2, 160px);
+
+    gap: 20px;
+}
+
+.level-buttons button {
+    height: 65px;
+}
+
+.back-button {
+    margin-top: 35px;
+    min-width: 200px;
+}
+
+/* Instructions */
+
+.instructions {
+    text-align: left;
+
+    background: rgba(255,255,255,0.07);
+
+    border: 1px solid rgba(245,189,79,0.4);
+
+    padding: 30px;
+
+    border-radius: 12px;
+
+    line-height: 2.5;
+
+    width: min(100%, 550px);
+}
+
+/* Game Canvas */
+
+canvas {
+    width: 100%;
+    max-width: 1000px;
+    height: auto;
+
+    background: #172338;
+
+    border: 3px solid #f5bd4f;
+    border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+
+    .game-title {
+        font-size: 35px;
+        letter-spacing: 3px;
+    }
+
+    .subtitle {
+        font-size: 13px;
+    }
+
+    .level-buttons {
+        grid-template-columns: repeat(2, 130px);
+    }
+
+    .screen {
+        min-height: 550px;
+    }
+}
