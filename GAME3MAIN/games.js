@@ -3494,3 +3494,260 @@ function startGame() {
 }
 
 startGame();
+// =====================================
+// PHASE 6 - FORCE APPLICATION CONTROLS
+// =====================================
+
+let selectedForcePoint = null;
+
+// HTML elements
+const forceStrengthInput =
+    document.getElementById("forceStrength");
+
+const forceValueDisplay =
+    document.getElementById("forceValue");
+
+const forceDirectionInput =
+    document.getElementById("forceDirection");
+
+const forcePointStatus =
+    document.getElementById("forcePointStatus");
+
+const applyForceButton =
+    document.getElementById("applyForceButton");
+
+const phase6Canvas =
+    document.getElementById("gameCanvas");
+
+
+// Display selected force strength
+forceStrengthInput.addEventListener("input", function () {
+    forceValueDisplay.textContent = this.value;
+});
+
+
+// Get the currently selected platform
+function getPhase6SelectedPlatform() {
+    if (typeof selectedPlatform === "number") {
+        return platforms[selectedPlatform] || null;
+    }
+
+    if (selectedPlatform && typeof selectedPlatform === "object") {
+        return selectedPlatform;
+    }
+
+    return platforms.find(platform => platform.selected) || null;
+}
+
+
+// Find the closest point on a platform
+function findForcePoint(platform, mouseX, mouseY) {
+
+    const halfLength = platform.length / 2;
+
+    const cos = Math.cos(platform.angle);
+    const sin = Math.sin(platform.angle);
+
+    const startX = platform.x - halfLength * cos;
+    const startY = platform.y - halfLength * sin;
+
+    const endX = platform.x + halfLength * cos;
+    const endY = platform.y + halfLength * sin;
+
+    const dx = endX - startX;
+    const dy = endY - startY;
+
+    const lengthSquared = dx * dx + dy * dy;
+
+    let t = (
+        (mouseX - startX) * dx +
+        (mouseY - startY) * dy
+    ) / lengthSquared;
+
+    // Keep the force point on the platform
+    t = Math.max(0, Math.min(1, t));
+
+    return {
+        x: startX + t * dx,
+        y: startY + t * dy
+    };
+}
+
+
+// Select a force application point using the mouse
+phase6Canvas.addEventListener("click", function (event) {
+
+    const rect = phase6Canvas.getBoundingClientRect();
+
+    const mouseX =
+        (event.clientX - rect.left) *
+        (phase6Canvas.width / rect.width);
+
+    const mouseY =
+        (event.clientY - rect.top) *
+        (phase6Canvas.height / rect.height);
+
+    const platform = getPhase6SelectedPlatform();
+
+    if (!platform) {
+        forcePointStatus.textContent =
+            "Select a platform first.";
+        return;
+    }
+
+    const point = findForcePoint(
+        platform,
+        mouseX,
+        mouseY
+    );
+
+    const distance = Math.hypot(
+        mouseX - point.x,
+        mouseY - point.y
+    );
+
+    // Only accept clicks close to the platform
+    if (distance > 30) {
+        forcePointStatus.textContent =
+            "Click directly on the selected platform.";
+        return;
+    }
+
+    selectedForcePoint = {
+        x: point.x,
+        y: point.y
+    };
+
+    forcePointStatus.textContent =
+        "Force point selected: (" +
+        Math.round(point.x) + ", " +
+        Math.round(point.y) + ")";
+});
+
+
+// Apply force at the selected point
+function applySelectedForce() {
+
+    const platform = getPhase6SelectedPlatform();
+
+    if (!platform) {
+        forcePointStatus.textContent =
+            "Please select a platform.";
+        return;
+    }
+
+    if (!selectedForcePoint) {
+        forcePointStatus.textContent =
+            "Please click a point on the platform first.";
+        return;
+    }
+
+    const force = Number(forceStrengthInput.value);
+
+    const direction = forceDirectionInput.value;
+
+    // Distance from platform centre to force point
+    const dx =
+        selectedForcePoint.x - platform.x;
+
+    const dy =
+        selectedForcePoint.y - platform.y;
+
+    const distancePixels = Math.hypot(dx, dy);
+
+    const distanceMeters =
+        distancePixels / physics.pixelsPerMeter;
+
+    // Moment of inertia of a uniform platform
+    const lengthMeters =
+        platform.length / physics.pixelsPerMeter;
+
+    const inertia =
+        platform.mass *
+        lengthMeters *
+        lengthMeters / 12;
+
+    // Torque = Force x perpendicular distance
+    const torque = force * distanceMeters;
+
+    // Angular acceleration = Torque / Inertia
+    const angularAcceleration = torque / inertia;
+
+    // Canvas uses positive angles for clockwise rotation
+    const signedAcceleration =
+        direction === "counterclockwise"
+            ? -angularAcceleration
+            : angularAcceleration;
+
+    // Apply a short force impulse
+    platform.angularVelocity +=
+        signedAcceleration * 0.15;
+
+    // Limit angular speed
+    platform.angularVelocity = Math.max(
+        -physics.maxAngularSpeed,
+        Math.min(
+            physics.maxAngularSpeed,
+            platform.angularVelocity
+        )
+    );
+
+    forcePointStatus.textContent =
+        "Force applied! Torque: " +
+        torque.toFixed(2) + " Nm";
+}
+
+
+// Apply Force button
+applyForceButton.addEventListener(
+    "click",
+    applySelectedForce
+);
+// Phase 6: Show selected force point
+if (selectedForcePoint) {
+
+    ctx.save();
+
+    // Gold force point indicator
+    ctx.beginPath();
+
+    ctx.arc(
+        selectedForcePoint.x,
+        selectedForcePoint.y,
+        9,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle = "#ffcc33";
+    ctx.fill();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Force direction indicator
+    ctx.beginPath();
+
+    ctx.moveTo(
+        selectedForcePoint.x,
+        selectedForcePoint.y
+    );
+
+    const direction =
+        forceDirectionInput.value;
+
+    const arrowDirection =
+        direction === "clockwise" ? 1 : -1;
+
+    ctx.lineTo(
+        selectedForcePoint.x + 35,
+        selectedForcePoint.y + arrowDirection * 25
+    );
+
+    ctx.strokeStyle = "#00ffcc";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.restore();
+}

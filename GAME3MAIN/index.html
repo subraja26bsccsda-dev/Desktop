@@ -563,3 +563,23 @@
 </body>
 
 </html>
+<div id="forceControls">
+    <h3>FORCE CONTROL</h3>
+
+    <label for="forceStrength">Force Strength:
+        <span id="forceValue">50</span> N
+    </label>
+
+    <input type="range" id="forceStrength" min="10" max="100" value="50" step="5">
+
+    <label for="forceDirection">Force Direction</label>
+
+    <select id="forceDirection">
+        <option value="counterclockwise">Counterclockwise</option>
+        <option value="clockwise">Clockwise</option>
+    </select>
+
+    <p id="forcePointStatus">Click a platform to select a force point.</p>
+
+    <button id="applyForceButton">APPLY FORCE</button>
+</div>

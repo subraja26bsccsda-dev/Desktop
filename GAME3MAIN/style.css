@@ -1003,4 +1003,56 @@ button:disabled {
         gap: 5px;
     }
 }
+#forceControls {
+    background: #101b35;
+    color: #ffffff;
+    border: 2px solid #d6a844;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px auto;
+    width: 280px;
+    text-align: center;
+}
 
+#forceControls h3 {
+    color: #f5c45e;
+    margin-top: 0;
+}
+
+#forceControls label {
+    display: block;
+    margin: 12px 0 6px;
+}
+
+#forceStrength,
+#forceDirection {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+#forceDirection {
+    padding: 8px;
+    background: #202d4a;
+    color: white;
+    border: 1px solid #d6a844;
+    border-radius: 5px;
+}
+
+#applyForceButton {
+    background: #d6a844;
+    color: #101b35;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#applyForceButton:hover {
+    background: #ffdc82;
+}
+
+#forcePointStatus {
+    color: #f5c45e;
+    font-size: 13px;
+}
