@@ -1246,3 +1246,1047 @@ function startGame() {
 }
 
 startGame();
+
+/* =========================================
+   TORQUE TOWER
+   PHASE 4 - PLATFORM CREATION SYSTEM
+========================================= */
+
+// CANVAS SETUP
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const GAME_WIDTH = 1280;
+const GAME_HEIGHT = 720;
+
+canvas.width = GAME_WIDTH;
+canvas.height = GAME_HEIGHT;
+
+const GROUND_Y = 620;
+
+
+// =========================================
+// GAME STATE
+// =========================================
+
+const game = {
+    running: true,
+    frameCount: 0,
+    currentLevel: 1,
+    currentScreen: "mainMenu"
+};
+
+
+// =========================================
+// PLAYER OBJECT
+// =========================================
+
+const player = {
+    x: 150,
+    y: GROUND_Y - 55,
+
+    width: 38,
+    height: 55,
+
+    speed: 5,
+
+    velocityX: 0,
+    velocityY: 0,
+
+    gravity: 0.6,
+    jumpPower: -13,
+
+    grounded: false,
+    facing: 1,
+
+    animationFrame: 0,
+    color: "#38bdf8"
+};
+
+
+// =========================================
+// PLATFORM CREATION SYSTEM
+// =========================================
+
+const platforms = [
+
+    {
+        id: 1,
+        x: 640,
+        y: 450,
+        length: 420,
+        thickness: 18,
+        angle: 0,
+        initialAngle: 0,
+        angularVelocity: 0,
+        selected: true,
+        color: "#f5b942",
+        minAngle: -0.45,
+        maxAngle: 0.45
+    },
+
+    {
+        id: 2,
+        x: 1000,
+        y: 300,
+        length: 250,
+        thickness: 18,
+        angle: 0.15,
+        initialAngle: 0.15,
+        angularVelocity: 0,
+        selected: false,
+        color: "#38bdf8",
+        minAngle: -0.45,
+        maxAngle: 0.45
+    }
+
+];
+
+let selectedPlatform = 0;
+
+const ROTATION_SPEED = 0.012;
+
+
+// =========================================
+// KEYBOARD INPUT
+// =========================================
+
+const keys = {
+    left: false,
+    right: false,
+    jump: false,
+    clockwise: false,
+    anticlockwise: false
+};
+
+
+// =========================================
+// RESET FUNCTIONS
+// =========================================
+
+function resetPlayer() {
+
+    player.x = 150;
+    player.y = GROUND_Y - player.height;
+
+    player.velocityX = 0;
+    player.velocityY = 0;
+
+    player.grounded = true;
+    player.facing = 1;
+    player.animationFrame = 0;
+
+    keys.left = false;
+    keys.right = false;
+    keys.jump = false;
+
+}
+
+
+function resetPlatforms() {
+
+    platforms.forEach(platform => {
+
+        platform.angle = platform.initialAngle;
+
+        platform.angularVelocity = 0;
+
+    });
+
+    selectedPlatform = 0;
+
+    updatePlatformSelection();
+
+}
+
+
+function restartLevel() {
+
+    resetPlayer();
+    resetPlatforms();
+
+}
+
+
+// =========================================
+// MENU NAVIGATION
+// =========================================
+
+const allScreens = [
+    "mainMenu",
+    "levelMenu",
+    "instructionsMenu",
+    "gameScreen",
+    "exitScreen"
+];
+
+
+function showScreen(screenName) {
+
+    allScreens.forEach(name => {
+
+        document.getElementById(name)
+            .classList.add("hidden");
+
+    });
+
+    document.getElementById(screenName)
+        .classList.remove("hidden");
+
+    game.currentScreen = screenName;
+
+}
+
+
+function startLevel(level) {
+
+    game.currentLevel = level;
+
+    document.getElementById("levelTitle").textContent =
+        "LEVEL " + level;
+
+    restartLevel();
+
+    showScreen("gameScreen");
+
+}
+
+
+// MAIN MENU BUTTONS
+
+document.getElementById("playButton")
+    .addEventListener("click", () => {
+
+        startLevel(1);
+
+    });
+
+
+document.getElementById("levelButton")
+    .addEventListener("click", () => {
+
+        showScreen("levelMenu");
+
+    });
+
+
+document.getElementById("instructionsButton")
+    .addEventListener("click", () => {
+
+        showScreen("instructionsMenu");
+
+    });
+
+
+document.getElementById("exitButton")
+    .addEventListener("click", () => {
+
+        showScreen("exitScreen");
+
+    });
+
+
+// LEVEL SELECTION
+
+document.querySelectorAll(".level-buttons button")
+    .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            if (button.disabled) return;
+
+            startLevel(Number(button.dataset.level));
+
+        });
+
+    });
+
+
+// BACK BUTTONS
+
+document.getElementById("levelBackButton")
+    .addEventListener("click", () => {
+
+        showScreen("mainMenu");
+
+    });
+
+
+document.getElementById("instructionsBackButton")
+    .addEventListener("click", () => {
+
+        showScreen("mainMenu");
+
+    });
+
+
+document.getElementById("gameBackButton")
+    .addEventListener("click", () => {
+
+        showScreen("mainMenu");
+
+    });
+
+
+document.getElementById("homeButton")
+    .addEventListener("click", () => {
+
+        showScreen("mainMenu");
+
+    });
+
+
+document.getElementById("restartButton")
+    .addEventListener("click", () => {
+
+        restartLevel();
+
+    });
+
+
+// =========================================
+// PLATFORM SELECTION
+// =========================================
+
+function updatePlatformSelection() {
+
+    platforms.forEach((platform, index) => {
+
+        platform.selected = index === selectedPlatform;
+
+    });
+
+    const status = document.getElementById("platformStatus");
+
+    if (status) {
+
+        status.textContent =
+            "Platform: " + (selectedPlatform + 1) + " Selected";
+
+    }
+
+}
+
+
+// Press 1 or 2 to select a platform.
+
+
+// =========================================
+// KEYBOARD EVENTS
+// =========================================
+
+window.addEventListener("keydown", event => {
+
+    if (game.currentScreen !== "gameScreen") return;
+
+    if (
+        ["ArrowLeft", "ArrowRight", "ArrowUp", "Space"]
+            .includes(event.code)
+    ) {
+        event.preventDefault();
+    }
+
+    if (
+        event.code === "ArrowLeft" ||
+        event.code === "KeyA"
+    ) {
+        keys.left = true;
+    }
+
+    if (
+        event.code === "ArrowRight" ||
+        event.code === "KeyD"
+    ) {
+        keys.right = true;
+    }
+
+    if (
+        event.code === "Space" ||
+        event.code === "ArrowUp" ||
+        event.code === "KeyW"
+    ) {
+        keys.jump = true;
+    }
+
+    if (event.code === "KeyE") {
+        keys.clockwise = true;
+    }
+
+    if (event.code === "KeyQ") {
+        keys.anticlockwise = true;
+    }
+
+    if (event.code === "KeyR") {
+        resetPlatforms();
+    }
+
+    if (event.code === "Digit1") {
+        selectedPlatform = 0;
+        updatePlatformSelection();
+    }
+
+    if (event.code === "Digit2") {
+        selectedPlatform = 1;
+        updatePlatformSelection();
+    }
+
+});
+
+
+window.addEventListener("keyup", event => {
+
+    if (
+        event.code === "ArrowLeft" ||
+        event.code === "KeyA"
+    ) {
+        keys.left = false;
+    }
+
+    if (
+        event.code === "ArrowRight" ||
+        event.code === "KeyD"
+    ) {
+        keys.right = false;
+    }
+
+    if (
+        event.code === "Space" ||
+        event.code === "ArrowUp" ||
+        event.code === "KeyW"
+    ) {
+        keys.jump = false;
+    }
+
+    if (event.code === "KeyE") {
+        keys.clockwise = false;
+    }
+
+    if (event.code === "KeyQ") {
+        keys.anticlockwise = false;
+    }
+
+});
+
+
+// =========================================
+// PLATFORM GEOMETRY
+// =========================================
+
+function getPlatformEndpoints(platform) {
+
+    const halfLength = platform.length / 2;
+
+    const cos = Math.cos(platform.angle);
+    const sin = Math.sin(platform.angle);
+
+    return {
+
+        left: {
+            x: platform.x - halfLength * cos,
+            y: platform.y - halfLength * sin
+        },
+
+        right: {
+            x: platform.x + halfLength * cos,
+            y: platform.y + halfLength * sin
+        }
+
+    };
+
+}
+
+
+// Find platform surface height at a given X position.
+
+function getPlatformSurfaceY(platform, x) {
+
+    const points = getPlatformEndpoints(platform);
+
+    const dx = points.right.x - points.left.x;
+
+    if (Math.abs(dx) < 0.001) return null;
+
+    const t = (x - points.left.x) / dx;
+
+    if (t < 0 || t > 1) return null;
+
+    return points.left.y +
+        t * (points.right.y - points.left.y);
+
+}
+
+
+// =========================================
+// PLATFORM ROTATION
+// =========================================
+
+function updatePlatforms() {
+
+    const platform = platforms[selectedPlatform];
+
+    if (keys.clockwise) {
+
+        platform.angle += ROTATION_SPEED;
+
+    }
+
+    if (keys.anticlockwise) {
+
+        platform.angle -= ROTATION_SPEED;
+
+    }
+
+    // Rotation limits
+
+    platform.angle = Math.max(
+        platform.minAngle,
+        Math.min(platform.maxAngle, platform.angle)
+    );
+
+    // Keep platform inside the screen.
+
+    platforms.forEach(item => {
+
+        const points = getPlatformEndpoints(item);
+
+        if (
+            points.left.x < 20 ||
+            points.right.x > GAME_WIDTH - 20
+        ) {
+
+            item.angle = item.initialAngle;
+
+        }
+
+    });
+
+}
+
+
+// =========================================
+// PLAYER MOVEMENT AND COLLISION
+// =========================================
+
+function updatePlayer() {
+
+    if (game.currentScreen !== "gameScreen") return;
+
+    const previousBottom = player.y + player.height;
+
+    // Horizontal Movement
+
+    player.velocityX = 0;
+
+    if (keys.left) {
+
+        player.velocityX = -player.speed;
+        player.facing = -1;
+
+    }
+
+    if (keys.right) {
+
+        player.velocityX = player.speed;
+        player.facing = 1;
+
+    }
+
+    player.x += player.velocityX;
+
+    // Screen Boundaries
+
+    player.x = Math.max(
+        0,
+        Math.min(GAME_WIDTH - player.width, player.x)
+    );
+
+    // Jumping
+
+    if (keys.jump && player.grounded) {
+
+        player.velocityY = player.jumpPower;
+
+        player.grounded = false;
+
+    }
+
+    // Gravity
+
+    player.velocityY += player.gravity;
+
+    const previousY = player.y;
+
+    player.y += player.velocityY;
+
+    player.grounded = false;
+
+    // Ground Collision
+
+    if (
+        player.velocityY >= 0 &&
+        player.y + player.height >= GROUND_Y
+    ) {
+
+        player.y = GROUND_Y - player.height;
+
+        player.velocityY = 0;
+
+        player.grounded = true;
+
+    }
+
+    // Platform Collision
+
+    if (player.velocityY >= 0) {
+
+        const playerCenterX = player.x + player.width / 2;
+
+        platforms.forEach(platform => {
+
+            const surfaceY = getPlatformSurfaceY(
+                platform,
+                playerCenterX
+            );
+
+            if (surfaceY === null) return;
+
+            const currentBottom = player.y + player.height;
+
+            const crossedPlatform =
+                previousBottom <= surfaceY + 8 &&
+                currentBottom >= surfaceY - 2;
+
+            if (
+                crossedPlatform &&
+                surfaceY < GROUND_Y &&
+                player.y < surfaceY
+            ) {
+
+                player.y = surfaceY - player.height;
+
+                player.velocityY = 0;
+
+                player.grounded = true;
+
+            }
+
+        });
+
+    }
+
+    // Walking Animation
+
+    if (player.velocityX !== 0 && player.grounded) {
+
+        player.animationFrame += 0.2;
+
+    } else {
+
+        player.animationFrame = 0;
+
+    }
+
+}
+
+
+// =========================================
+// DRAW BACKGROUND
+// =========================================
+
+function drawBackground() {
+
+    ctx.fillStyle = "#101d38";
+
+    ctx.fillRect(
+        0,
+        0,
+        GAME_WIDTH,
+        GAME_HEIGHT
+    );
+
+    ctx.strokeStyle = "rgba(255,255,255,0.08)";
+    ctx.lineWidth = 1;
+
+    for (let x = 0; x <= GAME_WIDTH; x += 50) {
+
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, GAME_HEIGHT);
+        ctx.stroke();
+
+    }
+
+    for (let y = 0; y <= GAME_HEIGHT; y += 50) {
+
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(GAME_WIDTH, y);
+        ctx.stroke();
+
+    }
+
+}
+
+
+// =========================================
+// DRAW TOWER STRUCTURE
+// =========================================
+
+function drawTower() {
+
+    ctx.fillStyle = "#475569";
+
+    ctx.fillRect(
+        100,
+        GROUND_Y,
+        1080,
+        25
+    );
+
+    ctx.fillStyle = "#64748b";
+
+    ctx.fillRect(
+        600,
+        470,
+        80,
+        150
+    );
+
+}
+
+
+// =========================================
+// DRAW ROTATING PLATFORMS
+// =========================================
+
+function drawPlatforms() {
+
+    platforms.forEach(platform => {
+
+        const points = getPlatformEndpoints(platform);
+
+        ctx.save();
+
+        // Platform Glow
+
+        if (platform.selected) {
+
+            ctx.shadowColor = platform.color;
+            ctx.shadowBlur = 18;
+
+        } else {
+
+            ctx.shadowBlur = 0;
+
+        }
+
+        // Platform Body
+
+        ctx.strokeStyle = platform.color;
+
+        ctx.lineWidth = platform.thickness;
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            points.left.x,
+            points.left.y
+        );
+
+        ctx.lineTo(
+            points.right.x,
+            points.right.y
+        );
+
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Pivot Point
+
+        ctx.beginPath();
+
+        ctx.fillStyle = "#ef4444";
+
+        ctx.arc(
+            platform.x,
+            platform.y,
+            13,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+        // Pivot Center
+
+        ctx.beginPath();
+
+        ctx.fillStyle = "#ffffff";
+
+        ctx.arc(
+            platform.x,
+            platform.y,
+            5,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+        // Platform Number
+
+        ctx.fillStyle = "#ffffff";
+
+        ctx.font = "15px Arial";
+        ctx.textAlign = "center";
+
+        ctx.fillText(
+            "P" + platform.id,
+            platform.x,
+            platform.y - 30
+        );
+
+        // Selected Indicator
+
+        if (platform.selected) {
+
+            ctx.fillStyle = "#f5b942";
+
+            ctx.font = "bold 14px Arial";
+
+            ctx.fillText(
+                "SELECTED",
+                platform.x,
+                platform.y + 38
+            );
+
+        }
+
+    });
+
+}
+
+
+// =========================================
+// DRAW PLAYER CHARACTER
+// =========================================
+
+function drawPlayer() {
+
+    ctx.save();
+
+    // Shadow
+
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        player.x + player.width / 2,
+        player.y + player.height,
+        20,
+        5,
+        0,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+    // Head
+
+    ctx.fillStyle = "#fbbf24";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        player.x + 19,
+        player.y + 12,
+        11,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+    // Body
+
+    ctx.fillStyle = player.color;
+
+    ctx.fillRect(
+        player.x + 8,
+        player.y + 25,
+        22,
+        22
+    );
+
+    // Eyes
+
+    ctx.fillStyle = "#111827";
+
+    const eyeOffset = player.facing === 1 ? 4 : -4;
+
+    ctx.beginPath();
+
+    ctx.arc(
+        player.x + 20 + eyeOffset,
+        player.y + 10,
+        2,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+    // Legs
+
+    const movement = player.grounded
+        ? Math.sin(player.animationFrame) * 5
+        : 0;
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+
+    ctx.beginPath();
+
+    ctx.moveTo(player.x + 13, player.y + 47);
+
+    ctx.lineTo(
+        player.x + 11 - movement,
+        player.y + 55
+    );
+
+    ctx.moveTo(player.x + 25, player.y + 47);
+
+    ctx.lineTo(
+        player.x + 27 + movement,
+        player.y + 55
+    );
+
+    ctx.stroke();
+
+    // Arms
+
+    ctx.strokeStyle = player.color;
+    ctx.lineWidth = 5;
+
+    ctx.beginPath();
+
+    ctx.moveTo(player.x + 8, player.y + 29);
+    ctx.lineTo(player.x + 1, player.y + 40);
+
+    ctx.moveTo(player.x + 30, player.y + 29);
+    ctx.lineTo(player.x + 37, player.y + 40);
+
+    ctx.stroke();
+
+    ctx.restore();
+
+}
+
+
+// =========================================
+// HUD INFORMATION
+// =========================================
+
+function updateHUD() {
+
+    const status = document.getElementById("playerStatus");
+
+    if (!status) return;
+
+    if (!player.grounded) {
+
+        status.textContent = "Player Jumping";
+
+    } else if (player.velocityX !== 0) {
+
+        status.textContent = "Player Moving";
+
+    } else {
+
+        status.textContent = "Player Idle";
+
+    }
+
+    updatePlatformSelection();
+
+}
+
+
+// =========================================
+// RENDER GAME
+// =========================================
+
+function render() {
+
+    ctx.clearRect(
+        0,
+        0,
+        GAME_WIDTH,
+        GAME_HEIGHT
+    );
+
+    drawBackground();
+
+    drawTower();
+
+    drawPlatforms();
+
+    drawPlayer();
+
+}
+
+
+// =========================================
+// MAIN GAME LOOP
+// =========================================
+
+function gameLoop() {
+
+    if (!game.running) return;
+
+    game.frameCount++;
+
+    updatePlatforms();
+
+    updatePlayer();
+
+    render();
+
+    updateHUD();
+
+    requestAnimationFrame(gameLoop);
+
+}
+
+
+// =========================================
+// START GAME
+// =========================================
+
+function startGame() {
+
+    resetPlayer();
+
+    resetPlatforms();
+
+    showScreen("mainMenu");
+
+    console.log("Torque Tower Initialized!");
+
+    console.log("Phase 4 Platform System Loaded!");
+
+    console.log("Canvas: 1280 x 720");
+
+    console.log("Platforms Created:", platforms.length);
+
+    gameLoop();
+
+}
+
+startGame();
