@@ -5,6 +5,8 @@ const GAME_WIDTH = 1000;
 const GAME_HEIGHT = 600;
 const BACKGROUND_COLOR = "#0a1931";
 
+
+
 const RINK = {
   x: 40,
   y: 40,
@@ -12,6 +14,38 @@ const RINK = {
   height: 520,
   radius: 90
 };
+
+const puck = {
+  x: RINK.x + 160,
+  y: RINK.y + RINK.height / 2,
+  radius: 14,
+  speed: 320,
+  color: "#111827",
+  outlineColor: "#f8fafc"
+};
+
+const keys = {
+  ArrowUp: false,
+  ArrowDown: false,
+  ArrowLeft: false,
+  ArrowRight: false,
+  KeyW: false,
+  KeyS: false,
+  KeyA: false,
+  KeyD: false
+};
+
+window.addEventListener("keydown", (event) => {
+  if (event.code in keys) {
+    keys[event.code] = true;
+  }
+});
+
+window.addEventListener("keyup", (event) => {
+  if (event.code in keys) {
+    keys[event.code] = false;
+  }
+});
 
 let lastTime = 0;
 
@@ -159,8 +193,44 @@ function drawRink() {
   ctx.stroke();
 }
 
+function drawPuck() {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(puck.x, puck.y, puck.radius, 0, Math.PI * 2);
+  ctx.fillStyle = puck.color;
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = puck.outlineColor;
+  ctx.stroke();
+  ctx.restore();
+}
+
 function update(deltaTime) {
-  // Game state updates will go here
+  let moveX = 0;
+  let moveY = 0;
+
+  if (keys.ArrowLeft || keys.KeyA) moveX -= 1;
+  if (keys.ArrowRight || keys.KeyD) moveX += 1;
+  if (keys.ArrowUp || keys.KeyW) moveY -= 1;
+  if (keys.ArrowDown || keys.KeyS) moveY += 1;
+
+  if (moveX !== 0 && moveY !== 0) {
+    const length = Math.hypot(moveX, moveY);
+    moveX /= length;
+    moveY /= length;
+  }
+
+  puck.x += moveX * puck.speed * deltaTime;
+  puck.y += moveY * puck.speed * deltaTime;
+
+  // Keep the puck within the hockey rink bounds
+  const minX = RINK.x + puck.radius;
+  const maxX = RINK.x + RINK.width - puck.radius;
+  const minY = RINK.y + puck.radius;
+  const maxY = RINK.y + RINK.height - puck.radius;
+
+  puck.x = Math.max(minX, Math.min(maxX, puck.x));
+  puck.y = Math.max(minY, Math.min(maxY, puck.y));
 }
 
 function render() {
@@ -169,6 +239,7 @@ function render() {
   ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
   drawRink();
+  drawPuck();
 }
 
 function gameLoop(timestamp) {
