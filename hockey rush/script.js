@@ -37,6 +37,9 @@ const keys = {
 
 window.addEventListener("keydown", (event) => {
   if (event.code in keys) {
+    if (event.code.startsWith("Arrow")) {
+      event.preventDefault();
+    }
     keys[event.code] = true;
   }
 });
@@ -44,6 +47,12 @@ window.addEventListener("keydown", (event) => {
 window.addEventListener("keyup", (event) => {
   if (event.code in keys) {
     keys[event.code] = false;
+  }
+});
+
+window.addEventListener("blur", () => {
+  for (const key in keys) {
+    keys[key] = false;
   }
 });
 
